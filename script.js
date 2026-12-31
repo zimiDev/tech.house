@@ -134,7 +134,12 @@ function saveCart(cart) {
 function loadCart() {
     try {
         const saved = sessionStorage.getItem('techhouse_cart');
-        return saved ? JSON.parse(saved) : [];
+        const entries = saved ? JSON.parse(saved) : [];
+        if (!Array.isArray(entries)) return [];
+        return [...new Set(entries.map(item => item && item.id))]
+            .map(id => products.find(product => product.id === id))
+            .filter(Boolean)
+            .map(product => ({ ...product, quantity: 1 }));
     } catch (e) {
         console.error('Cart yuklanmadi:', e);
         return [];
@@ -189,7 +194,7 @@ function renderProducts(productsToRender = products) {
                 <span class="p-cat">${getCategoryName(product.category)}</span>
                 <div class="p-title">${product.title}</div>
                 <div class="p-price">${product.price.toLocaleString('uz-UZ')} so'm</div>
-                <button class="add-cart-btn" onclick="event.stopPropagation(); addToCart(${product.id})">
+                <button class="add-cart-btn" onclick="event.stopPropagation(); addToCart(${product.id}, this)">
                     Savatga qo'shish
                 </button>
             </div>
@@ -211,7 +216,7 @@ function getCategoryName(cat) {
 }
 
 // Savatga qo'shish
-function addToCart(productId) {
+function addToCart(productId, button = null) {
     const product = products.find(p => p.id === productId);
     if (!product) return;
     
@@ -225,7 +230,8 @@ function addToCart(productId) {
     saveCart(cart);
     updateCartCount();
     
-    const btn = event.target;
+    if (!button) return;
+    const btn = button;
     const originalText = btn.textContent;
     btn.textContent = 'Qo\'shildi ✓';
     btn.style.background = '#10b981';
@@ -264,6 +270,20 @@ function goToProductDetails(productId) {
     window.location.href = `product-details.html?id=${productId}`;
 }
 
+let activeCategory = 'all';
+let activeSearch = '';
+let onlySale = false;
+
+function filteredProducts() {
+    return products.filter(p =>
+        (activeCategory === 'all' || p.category === activeCategory) &&
+        (!onlySale || p.sale) &&
+        (!activeSearch || [p.title, p.category, p.description].some(
+            text => text.toLowerCase().includes(activeSearch)
+        ))
+    );
+}
+
 // Kategoriya bo'yicha filtr
 function filterCategory(category, element) {
     const listItems = document.querySelectorAll('.category-list li');
@@ -285,30 +305,23 @@ function filterCategory(category, element) {
         titleEl.innerText = titles[category] || 'Barcha mahsulotlar';
     }
 
-    const filtered = category === 'all' ? products : products.filter(p => p.category === category);
-    renderProducts(filtered);
+    activeCategory = category;
+    renderProducts(filteredProducts());
 }
 
 // Qidiruv
 const searchInput = document.getElementById('searchInput');
 if (searchInput) {
     searchInput.addEventListener('input', (e) => {
-        const searchTerm = e.target.value.toLowerCase();
-        const filtered = products.filter(p => 
-            p.title.toLowerCase().includes(searchTerm) || 
-            p.category.toLowerCase().includes(searchTerm)
-        );
-        renderProducts(filtered);
+        activeSearch = e.target.value.trim().toLowerCase();
+        renderProducts(filteredProducts());
     });
 }
 
 // Chegirma filteri
 function toggleSale(checkbox) {
-    if (checkbox.checked) {
-        renderProducts(products.filter(p => p.sale));
-    } else {
-        renderProducts(products);
-    }
+    onlySale = checkbox.checked;
+    renderProducts(filteredProducts());
 }
 
 // A'zolik paketini tanlash
