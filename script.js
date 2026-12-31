@@ -178,21 +178,28 @@ function renderProducts(productsToRender = products) {
     if (!grid) return;
     
     grid.innerHTML = '';
+    if (!productsToRender.length) {
+        const message = document.createElement('p');
+        message.className = 'catalog-empty';
+        message.textContent = 'Mahsulot topilmadi.';
+        grid.appendChild(message);
+        return;
+    }
     
     productsToRender.forEach(product => {
         const card = document.createElement('div');
         card.className = 'product-card';
         card.setAttribute('data-category', product.category);
-        card.onclick = () => goToProductDetails(product.id);
+
         
         card.innerHTML = `
             <div class="p-image">
-                <img src="${product.image}" alt="${product.title}">
+                <img src="${product.image}" alt="${product.title}" loading="lazy">
                 ${product.sale ? '<span class="badge">-15%</span>' : ''}
             </div>
             <div class="p-details">
                 <span class="p-cat">${getCategoryName(product.category)}</span>
-                <div class="p-title">${product.title}</div>
+                <a class="p-title product-link" href="product-details.html?id=${product.id}">${product.title}</a>
                 <div class="p-price">${product.price.toLocaleString('uz-UZ')} so'm</div>
                 <button class="add-cart-btn" onclick="event.stopPropagation(); addToCart(${product.id}, this)">
                     Savatga qo'shish
@@ -273,15 +280,25 @@ function goToProductDetails(productId) {
 let activeCategory = 'all';
 let activeSearch = '';
 let onlySale = false;
+let activeSort = 'default';
 
 function filteredProducts() {
-    return products.filter(p =>
+    const result = products.filter(p =>
         (activeCategory === 'all' || p.category === activeCategory) &&
         (!onlySale || p.sale) &&
         (!activeSearch || [p.title, p.category, p.description].some(
             text => text.toLowerCase().includes(activeSearch)
         ))
     );
+    if (activeSort === 'price-low') result.sort((a,b) => a.price-b.price);
+    if (activeSort === 'price-high') result.sort((a,b) => b.price-a.price);
+    if (activeSort === 'name') result.sort((a,b) => a.title.localeCompare(b.title));
+    return result;
+}
+
+function sortProducts(sortType) {
+    activeSort = sortType;
+    renderProducts(filteredProducts());
 }
 
 // Kategoriya bo'yicha filtr
