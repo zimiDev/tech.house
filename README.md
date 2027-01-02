@@ -17,6 +17,6 @@ node --check script.js
 
 Browser storage is intentionally session-scoped. This is an educational catalog, not a real checkout service.
 
-## Professional upgrade 2.0
+## Sorting and accessibility
 
-Price/name sorting now stays active alongside the search, category and promotion filters. Catalog product titles are keyboard-accessible links; images load lazily and empty results are announced. The catalog remains an illustrative demo (not verified business claims or a payment service).
+Price and name sorting stays active alongside the search, category and promotion filters. Catalog product titles are keyboard-accessible links; images load lazily and empty results are announced. The catalog remains an illustrative demo (not verified business claims or a payment service).
