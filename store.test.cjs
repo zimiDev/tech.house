@@ -35,3 +35,13 @@ test('category, sale and search constraints combine',()=>{
   run("activeSearch='no matching product'");
   assert.equal(run('filteredProducts().length'),0);
 });
+
+test('sort remains combined with category, sale and search',()=>{
+  const run=context();
+  run("activeCategory='tozalash'; activeSort='price-high'");
+  assert.equal(run("filteredProducts().every((p,i,a)=>i===0||a[i-1].price>=p.price)"),true);
+  assert.equal(run("filteredProducts().every(p=>p.category==='tozalash')"),true);
+  run("onlySale=true; activeSearch='robot'; sortProducts('price-low')");
+  assert.equal(run("filteredProducts().length"),1);
+  assert.equal(run("filteredProducts()[0].id"),3);
+});

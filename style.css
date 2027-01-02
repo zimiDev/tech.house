@@ -864,3 +864,12 @@ footer {
         padding: 6px 10px;
     }
 }
+
+/* Keyboard navigation and responsive catalog feedback. */
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+.product-link { display: block; }
+.product-link:hover { text-decoration: underline; }
+.catalog-empty { grid-column: 1/-1; text-align:center; padding:48px 16px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
